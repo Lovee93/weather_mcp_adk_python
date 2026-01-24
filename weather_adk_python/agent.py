@@ -32,7 +32,7 @@ get_coordinates = McpToolset(
     ), tool_filter=["maps_geocode"]
 )
 
-TOPIC_ARN = "arn:aws:sns:ap-southeast-2:123456789:weather"
+TOPIC_ARN = "arn:aws:sns:ap-southeast-2:123456789:weather" # Add the correct topic ARN
 AWS_REGION = "ap-southeast-2"
 AWS_PROFILE = "personal"
 
@@ -45,6 +45,7 @@ publish_sns = McpToolset(
                 "AWS_PROFILE": AWS_PROFILE
             }
         ),
+        timeout=10, # Optionally set this to avoid timeout while the toolset initializes
     ),
     tool_filter=["publish"],
 )
@@ -52,12 +53,12 @@ publish_sns = McpToolset(
 root_agent = LlmAgent(
     model='gemini-2.5-flash',
     name='root_agent',
-    description='A helpful assistant for finding the coordinates and telling weather in a US city/place. You analyse the weather summary and send if the user can do any outdoor activities based on the weather to SNS topic when prompted.',
+    description='A helpful assistant for finding the coordinates, telling weather in a US city/place and publishing the weather summary to SNS topic.',
     instruction=(
         "You can use 'get_coordinates' tool to get the coordinates of a US location. " 
         "Once you have the coordinates, you can pass it to 'get_weather' tool to get the weather of that US location. " 
-        "Once prompted, you can use 'publish_sns' tool to send the weather summary as message or if the user can do any outdoor activities based on the weather to SNS topic."
-        f"You can use ${TOPIC_ARN} to get the arn of the SNS topic which exists in ${AWS_REGION}. Do not ask the user for it." 
+        "Once prompted, you can use 'publish_sns' tool to send the weather summary as message or if the user can do any outdoor activities based on the weather to SNS topic. "
+        f"Use {TOPIC_ARN} as topic ARN and {AWS_REGION} as region. Do not ask the user for it." 
     ),
     tools=[get_weather, get_coordinates, publish_sns],
 )
